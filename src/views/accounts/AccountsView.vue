@@ -5,7 +5,7 @@
       <!-- Header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-3xl font-bold break-words">Accounts</h1>
+          <h1 class="text-3xl font-bold wrap-break-word">Accounts</h1>
           <p class="text-muted-foreground">Manage your financial accounts</p>
         </div>
         <Dialog v-model:open="isDialogOpen">

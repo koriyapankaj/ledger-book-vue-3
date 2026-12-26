@@ -4,7 +4,7 @@
       <!-- Header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-3xl font-bold break-words">Budgets</h1>
+          <h1 class="text-3xl font-bold wrap-break-word">Budgets</h1>
           <p class="text-muted-foreground">Set spending limits and track your progress</p>
         </div>
         <Dialog v-model:open="isDialogOpen">
@@ -29,7 +29,7 @@
       </div>
 
       <!-- Overall Budget Summary -->
-      <Card class="bg-gradient-to-r from-primary/10 to-primary/5">
+      <Card class="bg-linear-to-r from-primary/10 to-primary/5">
         <CardHeader>
           <CardTitle>Budget Overview</CardTitle>
           <CardDescription>Your overall budget status</CardDescription>

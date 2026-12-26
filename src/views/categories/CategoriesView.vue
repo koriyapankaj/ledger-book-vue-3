@@ -4,7 +4,7 @@
       <!-- Header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-3xl font-bold break-words">Categories</h1>
+          <h1 class="text-3xl font-bold wrap-break-word">Categories</h1>
           <p class="text-muted-foreground">Organize your income and expenses</p>
         </div>
         <Dialog v-model:open="isDialogOpen">

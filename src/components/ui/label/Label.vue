@@ -10,12 +10,14 @@ const props = defineProps<LabelProps & { class?: HTMLAttributes["class"] }>()
 const delegatedProps = reactiveOmit(props, "class")
 </script>
 
+<!-- `block`: Tailwind v4's space-y-* adds the gap below each child, which inline labels ignore. -->
+
 <template>
   <Label
     v-bind="delegatedProps"
     :class="
       cn(
-        'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+        'block text-sm font-medium leading-none [.space-y-2>&]:leading-6 peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
         props.class,
       )
     "

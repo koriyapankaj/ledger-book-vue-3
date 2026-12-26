@@ -126,7 +126,7 @@
         </FormField>
 
         <!-- Budget Preview -->
-        <Card class="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+        <Card class="bg-linear-to-br from-primary/5 to-primary/10 border-primary/20">
             <CardHeader>
                 <CardTitle class="text-sm flex items-center">
                     <Eye class="w-4 h-4 mr-2" />

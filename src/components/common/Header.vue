@@ -1,8 +1,8 @@
 <template>
   <header
-    class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60">
     <div class="container flex h-16 items-center justify-between px-4 max-w-full">
-      <div class="flex items-center space-x-4">
+      <div class="flex items-center">
 
         <Sheet v-model:open="isMobileMenuOpen">
           <SheetTrigger as-child>
@@ -36,7 +36,7 @@
           </SheetContent>
         </Sheet>
 
-        <router-link to="/dashboard" class="flex items-center space-x-2">
+        <router-link to="/dashboard" class="ml-4 flex items-center space-x-2">
           <Wallet class="h-6 w-6 text-primary hidden md:block" />
           <span class="text-xl font-bold hidden md:inline">Ledger Book</span>
         </router-link>

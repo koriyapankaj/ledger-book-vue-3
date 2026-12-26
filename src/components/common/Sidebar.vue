@@ -18,7 +18,7 @@
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
           ]">
-          <component :is="item.icon" class="h-5 w-5 flex-shrink-0" />
+          <component :is="item.icon" class="h-5 w-5 shrink-0" />
           <span v-if="!sidebarStore.isCollapsed">{{ item.name }}</span>
         </div>
       </router-link>

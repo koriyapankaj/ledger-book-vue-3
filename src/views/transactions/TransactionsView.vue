@@ -4,7 +4,7 @@
       <!-- Header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-3xl font-bold break-words">Transactions</h1>
+          <h1 class="text-3xl font-bold wrap-break-word">Transactions</h1>
           <p class="text-muted-foreground">Track all your financial transactions</p>
         </div>
         <Dialog v-model:open="isDialogOpen">
@@ -214,7 +214,7 @@
             <div v-for="i in 8" :key="i"
               class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 rounded-lg border gap-3">
               <div class="flex items-center space-x-2 sm:space-x-4 min-w-0 flex-1">
-                <Skeleton class="h-9 w-9 rounded-full flex-shrink-0" />
+                <Skeleton class="h-9 w-9 rounded-full shrink-0" />
                 <div class="space-y-2 min-w-0 flex-1">
                   <Skeleton class="h-4 w-full max-w-[200px]" />
                   <Skeleton class="h-3 w-full max-w-[250px]" />
@@ -237,7 +237,7 @@
               class="flex items-start sm:items-center justify-between p-3 sm:p-4 rounded-lg border hover:bg-accent cursor-pointer transition-colors gap-2"
               @click="viewTransaction(transaction)">
               <div class="flex items-start sm:items-center space-x-2 sm:space-x-4 min-w-0 flex-1">
-                <div class="p-2 rounded-full flex-shrink-0" :class="getTransactionBgClass(transaction.type)">
+                <div class="p-2 rounded-full shrink-0" :class="getTransactionBgClass(transaction.type)">
                   <component :is="getTransactionIcon(transaction.type)" class="h-4 w-4 sm:h-5 sm:w-5"
                     :class="getTransactionTextClass(transaction.type)" />
                 </div>
@@ -247,7 +247,7 @@
                     formatTransactionType(transaction.type) }}</p>
                   <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
                     <span class="truncate max-w-[120px] sm:max-w-none">{{ transaction.account.name }}</span>
-                    <ArrowRight v-if="transaction.to_account" class="h-3 w-3 flex-shrink-0" />
+                    <ArrowRight v-if="transaction.to_account" class="h-3 w-3 shrink-0" />
                     <span v-if="transaction.to_account" class="truncate max-w-[120px] sm:max-w-none">{{ transaction.to_account.name }}</span>
                     <span v-if="transaction.category" class="truncate max-w-[100px] sm:max-w-none">• {{ transaction.category.name }}</span>
                     <span v-if="transaction.contact" class="truncate max-w-[100px] sm:max-w-none">• {{ transaction.contact.name }}</span>
@@ -258,7 +258,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+              <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
                 <div class="text-sm sm:text-lg font-bold whitespace-nowrap" :class="getAmountClass(transaction.type)">
                   {{ getAmountPrefix(transaction.type) }}₹{{ formatNumber(transaction.amount) }}
                 </div>
