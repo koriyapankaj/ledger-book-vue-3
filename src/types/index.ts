@@ -4,6 +4,8 @@ export interface User {
   email: string;
   avatar?: string | null;
   provider?: string | null;
+  /** False for people who only use Google. Missing in data saved by an older version of the app. */
+  has_password?: boolean;
   currency: string;
   timezone: string;
   is_active: boolean;
@@ -40,6 +42,24 @@ export interface RegisterData {
   password_confirmation: string;
   currency?: string;
   timezone?: string;
+}
+
+export interface ProfileResponse {
+  message: string;
+  user: User;
+}
+
+export interface ChangePasswordData {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface ResetPasswordData {
+  email: string;
+  token: string;
+  password: string;
+  password_confirmation: string;
 }
 
 export interface ApiError {

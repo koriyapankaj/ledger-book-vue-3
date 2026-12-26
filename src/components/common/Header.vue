@@ -68,6 +68,10 @@
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem @click="router.push('/profile')">
+              <UserRound class="mr-2 h-4 w-4" />
+              Profile
+            </DropdownMenuItem>
             <DropdownMenuItem @click="router.push('/dashboard')">
               <LayoutDashboard class="mr-2 h-4 w-4" />
               Dashboard
@@ -102,7 +106,8 @@ import {
   ArrowLeftRight,
   Tags,
   Users,
-  Target
+  Target,
+  UserRound
 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';

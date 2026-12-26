@@ -165,6 +165,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Keep the shown name, email and so on in step after a profile change. */
+  function setUser(updated: User) {
+    user.value = updated;
+    localStorage.setItem(USER_KEY, JSON.stringify(updated));
+  }
+
   async function logout() {
     try {
       await authService.logout();
@@ -203,6 +209,7 @@ export const useAuthStore = defineStore('auth', () => {
     verifyEmail,
     resendVerificationCode,
     fetchUser,
+    setUser,
     logout,
     clearErrors,
     clearAuth,

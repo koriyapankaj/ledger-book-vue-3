@@ -33,6 +33,12 @@
                                 </template>
                             </FormField>
 
+                            <div class="text-right text-sm">
+                                <router-link to="/forgot-password" class="text-primary hover:underline">
+                                    Forgot password?
+                                </router-link>
+                            </div>
+
                             <Alert v-if="authStore.error && !Object.keys(authStore.validationErrors).length"
                                 variant="destructive">
                                 <AlertCircle class="h-4 w-4" />

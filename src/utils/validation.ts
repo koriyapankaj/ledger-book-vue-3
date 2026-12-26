@@ -343,3 +343,9 @@ export const budgetFormSchema = yup.object({
     .boolean()
     .default(false),
 });
+
+// A new password, typed twice (reset page and profile page)
+export const newPasswordSchema = yup.object({
+  password: strongPasswordValidation,
+  password_confirmation: passwordConfirmation(),
+});

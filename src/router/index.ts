@@ -26,6 +26,17 @@ const router = createRouter({
       component: () => import('@/views/auth/VerifyEmailView.vue'),
       meta: { requiresGuest: true },
     },
+    // Open to everyone: a logged-in Google user sets a first password through the same link.
+    {
+      path: '/forgot-password',
+      name: 'ForgotPassword',
+      component: () => import('@/views/auth/ForgotPasswordView.vue'),
+    },
+    {
+      path: '/reset-password',
+      name: 'ResetPassword',
+      component: () => import('@/views/auth/ResetPasswordView.vue'),
+    },
     {
       path: '/dashboard',
       name: 'Dashboard',
@@ -60,6 +71,12 @@ const router = createRouter({
       path: '/budgets',
       name: 'Budgets',
       component: () => import('@/views/budgets/BudgetsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/profile',
+      name: 'Profile',
+      component: () => import('@/views/profile/ProfileView.vue'),
       meta: { requiresAuth: true },
     },
     {
