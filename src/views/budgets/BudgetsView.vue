@@ -131,6 +131,8 @@
                   <div class="flex items-center space-x-2 mt-1">
                     <Badge variant="outline">{{ formatPeriod(budget.period) }}</Badge>
                     <Badge v-if="!budget.is_active" variant="secondary">Inactive</Badge>
+                    <Badge v-if="budget.status === 'upcoming'" variant="secondary">Upcoming</Badge>
+                    <Badge v-if="budget.status === 'ended'" variant="secondary">Ended</Badge>
                     <Badge v-if="budget.is_over_budget" variant="destructive">Over Budget</Badge>
                   </div>
                 </div>
@@ -168,11 +170,11 @@
                 <span class="font-medium">₹{{ formatNumber(budget.spent_amount || 0) }} / ₹{{
                   formatNumber(budget.amount) }}</span>
               </div>
-              <Progress :value="budget.percentage_used || 0"
-                :class="getProgressBarClass(budget.percentage_used || 0)" />
+              <Progress :model-value="Math.min(budget.percentage_used, 100)"
+                :indicator-class="getProgressBarClass(budget.percentage_used)" />
               <div class="flex justify-between text-xs text-muted-foreground">
                 <span>{{ (budget.percentage_used || 0).toFixed(1) }}% used</span>
-                <span>₹{{ formatNumber(budget.remaining_amount || 0) }} remaining</span>
+                <span>{{ budget.is_over_budget ? `₹${formatNumber(-budget.remaining_amount)} over` : `₹${formatNumber(budget.remaining_amount)} left` }}</span>
               </div>
             </div>
 
@@ -180,10 +182,13 @@
             <div class="flex justify-between items-center text-sm pt-2 border-t">
               <div class="flex items-center text-muted-foreground">
                 <Calendar class="h-4 w-4 mr-2" />
-                <span>{{ formatDate(budget.start_date) }}</span>
+                <span>{{ formatDate(budget.current_period_start) }}</span>
                 <ArrowRight class="h-3 w-3 mx-1" />
-                <span>{{ budget.end_date ? formatDate(budget.end_date) : 'Ongoing' }}</span>
+                <span>{{ formatDate(budget.current_period_end) }}</span>
               </div>
+              <span v-if="budget.resets_on" class="text-xs text-muted-foreground">
+                Resets {{ formatDate(budget.resets_on) }}
+              </span>
             </div>
 
             <!-- Warning Message -->
@@ -287,11 +292,11 @@ const filters = ref({
 });
 
 const activeBudgets = computed(() => {
-  return budgets.value.filter((b) => b.is_active);
+  return budgets.value.filter((b) => b.is_active && b.status === 'current');
 });
 
 const overBudgetCount = computed(() => {
-  return budgets.value.filter((b) => b.is_over_budget).length;
+  return activeBudgets.value.filter((b) => b.is_over_budget).length;
 });
 
 const filteredBudgets = computed(() => {
@@ -391,7 +396,11 @@ const deleteBudget = async (budget: Budget) => {
 const viewTransactions = (budget: Budget) => {
   router.push({
     path: '/transactions',
-    query: { category_id: budget.category_id },
+    query: {
+      category_ids: budget.counted_category_ids.join(','),
+      start_date: budget.current_period_start,
+      end_date: budget.current_period_end,
+    },
   });
 };
 

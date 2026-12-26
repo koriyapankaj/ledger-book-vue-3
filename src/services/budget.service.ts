@@ -22,10 +22,16 @@ export interface Budget {
   include_subcategories: boolean;
   created_at: string;
   updated_at: string;
-  spent_amount?: number;
-  remaining_amount?: number;
-  percentage_used?: number;
-  is_over_budget?: boolean;
+  spent_amount: number;
+  remaining_amount: number;
+  percentage_used: number;
+  is_over_budget: boolean;
+  is_recurring: boolean;
+  status: 'upcoming' | 'current' | 'ended';
+  current_period_start: string;
+  current_period_end: string;
+  resets_on: string | null;
+  counted_category_ids: number[];
 }
 
 export interface BudgetFormData {

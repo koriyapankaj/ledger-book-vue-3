@@ -54,7 +54,7 @@
               <div class="text-2xl font-bold text-green-600">
                 ₹{{ formatNumber(statistics?.total_income || 0) }}
               </div>
-              <p class="text-xs text-muted-foreground">This {{ period }}</p>
+              <p class="text-xs text-muted-foreground">{{ period }}</p>
             </CardContent>
           </Card>
 
@@ -67,7 +67,7 @@
               <div class="text-2xl font-bold text-red-600">
                 ₹{{ formatNumber(statistics?.total_expense || 0) }}
               </div>
-              <p class="text-xs text-muted-foreground">This {{ period }}</p>
+              <p class="text-xs text-muted-foreground">{{ period }}</p>
             </CardContent>
           </Card>
 
@@ -80,7 +80,7 @@
               <div class="text-2xl font-bold text-primary">
                 ₹{{ formatNumber(statistics?.net_savings || 0) }}
               </div>
-              <p class="text-xs text-muted-foreground">This {{ period }}</p>
+              <p class="text-xs text-muted-foreground">{{ period }}</p>
             </CardContent>
           </Card>
 
@@ -93,7 +93,7 @@
               <div class="text-2xl font-bold text-blue-600">
                 ₹{{ formatNumber(statistics?.total_transfers || 0) }}
               </div>
-              <p class="text-xs text-muted-foreground">This {{ period }}</p>
+              <p class="text-xs text-muted-foreground">{{ period }}</p>
             </CardContent>
           </Card>
         </template>
@@ -228,12 +228,12 @@
             </div>
           </div>
 
-          <div v-else-if="displayedTransactions.length === 0" class="text-center py-8">
+          <div v-else-if="transactions.length === 0" class="text-center py-8">
             <p class="text-muted-foreground">No transactions found</p>
           </div>
 
           <div v-else class="space-y-2">
-            <div v-for="transaction in displayedTransactions" :key="transaction.id"
+            <div v-for="transaction in transactions" :key="transaction.id"
               class="flex items-start sm:items-center justify-between p-3 sm:p-4 rounded-lg border hover:bg-accent cursor-pointer transition-colors gap-2"
               @click="viewTransaction(transaction)">
               <div class="flex items-start sm:items-center space-x-2 sm:space-x-4 min-w-0 flex-1">
@@ -287,7 +287,7 @@
           <!-- Pagination -->
           <div v-if="meta" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-4">
             <p class="text-sm text-muted-foreground">
-              Showing {{ displayedTransactions.length }} of {{ meta.total }} transactions
+              Showing {{ transactions.length }} of {{ meta.total }} transactions
             </p>
             <div class="flex space-x-2 w-full sm:w-auto">
               <Button variant="outline" size="sm" :disabled="meta.current_page === 1"
@@ -385,7 +385,7 @@ const newTransactionPrefill = ref<{
   amount?: number;
   contact_id?: string;
 } | null>(null);
-const period = ref('month');
+const period = ref('This Month');
 const categories = ref<Category[]>([]);
 const contactFilterName = ref('');
 
@@ -414,21 +414,22 @@ const periodLabelMap: Record<string, string> = {
   custom: 'Custom Range',
 };
 
-const getDateOnly = (date: string) => {
-  const parsed = new Date(date);
-  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-};
+// What the API needs to know about the chosen period. Exact dates go without a
+// period name, so the two can never contradict each other.
+const periodParams = computed((): Record<string, string> => {
+  const { period, start_date, end_date } = filters.value;
 
-const getLastYearRange = () => {
-  const now = new Date();
-  const year = now.getFullYear() - 1;
-  return {
-    start: new Date(year, 0, 1),
-    end: new Date(year, 11, 31),
-  };
-};
+  if (period === 'last_year') {
+    const year = new Date().getFullYear() - 1;
+    return { start_date: `${year}-01-01`, end_date: `${year}-12-31` };
+  }
 
-const toApiDate = (date: Date) => date.toISOString().split('T')[0] || '';
+  if (period === 'custom') {
+    return start_date && end_date ? { start_date, end_date } : { period: 'year' };
+  }
+
+  return { period };
+});
 
 const transactionTypes: Transaction['type'][] = [
   'income',
@@ -544,13 +545,13 @@ const fetchContactFilterName = async (id: string) => {
 
 // Remove the link-based filter params from the URL without touching other query keys.
 const stripFilterQuery = async () => {
-  if (!route.query.category_id && !route.query.contact_id) {
+  const linkFilters = ['category_id', 'category_ids', 'contact_id', 'start_date', 'end_date'];
+  if (!linkFilters.some((name) => route.query[name])) {
     return;
   }
 
   const query = { ...route.query };
-  delete query.category_id;
-  delete query.contact_id;
+  linkFilters.forEach((name) => delete query[name]);
   await router.replace({ query });
 };
 
@@ -575,6 +576,17 @@ const initFiltersFromQuery = () => {
     }
   }
 
+  // A budget links to exactly the categories and days it counts.
+  const categoryIds = route.query.category_ids;
+  if (typeof categoryIds === 'string' && categoryIds) {
+    filters.value.category_ids = categoryIds.split(',').map(Number).filter(Number.isFinite);
+  }
+
+  const { start_date: startDate, end_date: endDate } = route.query;
+  if (typeof startDate === 'string' && typeof endDate === 'string') {
+    Object.assign(filters.value, { period: 'custom', start_date: startDate, end_date: endDate });
+  }
+
   const contactId = route.query.contact_id;
   if (typeof contactId === 'string' && contactId) {
     filters.value.contact_id = contactId;
@@ -586,55 +598,14 @@ const initFiltersFromQuery = () => {
 // registered, so arriving via a filter link only triggers a single fetch.
 initFiltersFromQuery();
 
-const displayedTransactions = computed(() => {
-  if (filters.value.period === 'custom') {
-    if (!filters.value.start_date || !filters.value.end_date) {
-      return transactions.value;
-    }
-
-    const start = getDateOnly(filters.value.start_date);
-    const end = getDateOnly(filters.value.end_date);
-
-    return transactions.value.filter((transaction) => {
-      const transactionDate = getDateOnly(transaction.transaction_date);
-      return transactionDate >= start && transactionDate <= end;
-    });
-  }
-
-  if (filters.value.period === 'last_year') {
-    const { start, end } = getLastYearRange();
-    return transactions.value.filter((transaction) => {
-      const transactionDate = getDateOnly(transaction.transaction_date);
-      return transactionDate >= start && transactionDate <= end;
-    });
-  }
-
-  return transactions.value;
-});
-
 const fetchTransactions = async () => {
   try {
     loading.value = true;
-    const selectedPeriod = ['last_year', 'custom'].includes(filters.value.period)
-      ? 'year'
-      : filters.value.period;
-
     const params: any = {
-      period: selectedPeriod,
+      ...periodParams.value,
       per_page: 15,
       page: filters.value.page,
     };
-
-    if (filters.value.period === 'last_year') {
-      const { start, end } = getLastYearRange();
-      params.start_date = toApiDate(start);
-      params.end_date = toApiDate(end);
-    }
-
-    if (filters.value.period === 'custom' && filters.value.start_date && filters.value.end_date) {
-      params.start_date = filters.value.start_date;
-      params.end_date = filters.value.end_date;
-    }
 
     if (filters.value.type !== 'all') {
       params.type = filters.value.type;
@@ -668,23 +639,7 @@ const fetchTransactions = async () => {
 
 const fetchStatistics = async () => {
   try {
-    const selectedPeriod = ['last_year', 'custom'].includes(filters.value.period)
-      ? 'year'
-      : filters.value.period;
-
-    const params: Record<string, string> = {};
-    if (filters.value.period === 'last_year') {
-      const { start, end } = getLastYearRange();
-      params.start_date = toApiDate(start);
-      params.end_date = toApiDate(end);
-    }
-
-    if (filters.value.period === 'custom' && filters.value.start_date && filters.value.end_date) {
-      params.start_date = filters.value.start_date;
-      params.end_date = filters.value.end_date;
-    }
-
-    const response = await transactionService.getStatistics(selectedPeriod, params);
+    const response = await transactionService.getStatistics(periodParams.value);
     statistics.value = response.statistics;
     period.value = periodLabelMap[filters.value.period] || response.statistics.period;
   } catch (error) {

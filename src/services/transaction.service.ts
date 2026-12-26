@@ -77,10 +77,8 @@ export const transactionService = {
     return data;
   },
 
-  async getStatistics(period: string = 'month', params?: Record<string, any>) {
-    const { data } = await api.get<{ statistics: TransactionStatistics }>('/transactions-statistics', {
-      params: { period, ...(params || {}) },
-    });
+  async getStatistics(params: Record<string, string> = { period: 'month' }) {
+    const { data } = await api.get<{ statistics: TransactionStatistics }>('/transactions-statistics', { params });
     return data;
   },
 

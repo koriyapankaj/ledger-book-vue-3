@@ -19,7 +19,8 @@ const errorMessageClass = computed(() => 'text-sm font-medium text-destructive')
     <Field v-slot="{ field, errorMessage }" :name="name">
         <div class="space-y-2">
             <Label v-if="label" :for="name">{{ label }}</Label>
-            <slot :field="field" :errorMessage="errorMessage" />
+            <!-- Our inputs read modelValue; without it they stay blank although the form has a value. -->
+            <slot :field="{ ...field, modelValue: field.value }" :errorMessage="errorMessage" />
             <p v-if="errorMessage && !hideError" :class="errorMessageClass">
                 {{ errorMessage }}
             </p>

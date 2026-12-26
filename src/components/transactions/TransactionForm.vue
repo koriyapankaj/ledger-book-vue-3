@@ -324,6 +324,7 @@ import type { Contact } from '@/services/contact.service';
 import { accountService } from '@/services/account.service';
 import { categoryService } from '@/services/category.service';
 import { contactService } from '@/services/contact.service';
+import { toDateInput } from '@/utils/date';
 
 const props = defineProps<{
   transaction?: Transaction | null;
@@ -345,7 +346,7 @@ const categories = ref<Category[]>([]);
 const contacts = ref<Contact[]>([]);
 const isContactDialogOpen = ref(false);
 
-const today = new Date().toISOString().split('T')[0];
+const today = toDateInput();
 
 const formSchema = toTypedSchema(yup.object({
   type: yup.string().required('Required'),

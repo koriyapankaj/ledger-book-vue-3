@@ -111,7 +111,7 @@
                 <Input id="end_date" :model-value="field.value" @update:model-value="field.onChange" type="date"
                     :min="values.start_date" :class="{ 'border-destructive': errorMessage }" />
                 <p class="text-xs text-muted-foreground">
-                    Leave empty for recurring budget
+                    Leave empty for a recurring budget
                 </p>
             </FormField>
         </div>
@@ -172,12 +172,17 @@
                     </span>
                 </div>
 
+                <div class="flex justify-between">
+                    <span class="text-muted-foreground">Repeats:</span>
+                    <span class="font-medium text-xs">{{ resetText }}</span>
+                </div>
+
                 <Separator />
 
                 <Alert class="border-yellow-500/50 bg-yellow-500/10">
                     <AlertCircle class="h-4 w-4 text-yellow-600" />
                     <AlertDescription class="text-xs text-yellow-600">
-                        You'll receive notifications at 80% and 100% of this budget
+                        The budgets page warns you from 80% of this budget
                     </AlertDescription>
                 </Alert>
             </CardContent>
@@ -240,6 +245,7 @@ import {
 import type { AcceptableValue } from 'reka-ui';
 import type { Budget } from '@/services/budget.service';
 import { categoryService, type Category } from '@/services/category.service';
+import { toDateInput } from '@/utils/date';
 
 const props = defineProps<{
     budget?: Budget | null;
@@ -253,7 +259,21 @@ const emit = defineEmits<{
 const submitting = ref(false);
 const categories = ref<Category[]>([]);
 
-const today = new Date().toISOString().split('T')[0];
+type BudgetPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+// A new budget starts with the current day, week, month or year, so it lines up
+// with the calendar unless another start date is chosen.
+const firstDayOf = (period: BudgetPeriod) => {
+    const now = new Date();
+    const [year, month, day] = [now.getFullYear(), now.getMonth(), now.getDate()];
+
+    return toDateInput({
+        daily: now,
+        weekly: new Date(year, month, day - ((now.getDay() + 6) % 7)),
+        monthly: new Date(year, month, 1),
+        yearly: new Date(year, 0, 1),
+    }[period]);
+};
 
 const formSchema = toTypedSchema(yup.object({
     category_id: yup.string().required('Please select a category'),
@@ -279,8 +299,8 @@ const formSchema = toTypedSchema(yup.object({
 const defaultValues = {
     category_id: '',
     amount: undefined as number | undefined,
-    period: 'monthly' as 'daily' | 'weekly' | 'monthly' | 'yearly',
-    start_date: today,
+    period: 'monthly' as BudgetPeriod,
+    start_date: firstDayOf('monthly'),
     end_date: '',
     include_subcategories: false,
     is_active: true,
@@ -419,6 +439,31 @@ watch(
     },
     { immediate: true }
 );
+
+// Follow the period until the user picks a start date of their own.
+watch(
+    () => values.period,
+    (period, previous) => {
+        if (!props.budget && period && previous && values.start_date === firstDayOf(previous)) {
+            setFieldValue('start_date', firstDayOf(period));
+        }
+    }
+);
+
+const resetText = computed(() => {
+    const start = values.start_date ? new Date(`${values.start_date}T00:00:00`) : null;
+    if (!start || values.end_date) return 'Runs once, then ends';
+
+    const weekday = start.toLocaleDateString('en-IN', { weekday: 'long' });
+    const dayAndMonth = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+
+    return {
+        daily: 'Starts again every day',
+        weekly: `Starts again every ${weekday}`,
+        monthly: `Starts again every month on day ${start.getDate()}`,
+        yearly: `Starts again every year on ${dayAndMonth}`,
+    }[(values.period || 'monthly') as BudgetPeriod];
+});
 
 const onSubmit = handleSubmit(async (formValues) => {
     if (submitting.value) return;
