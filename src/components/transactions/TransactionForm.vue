@@ -293,7 +293,7 @@ import {
   Plus,
   Check,
   AlertCircle,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';

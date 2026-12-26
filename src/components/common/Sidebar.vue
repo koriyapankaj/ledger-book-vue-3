@@ -60,7 +60,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Target,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useAuthStore } from '@/stores/auth';

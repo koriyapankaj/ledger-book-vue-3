@@ -238,7 +238,7 @@ import {
   Shield,
   TrendingUp,
   MoreHorizontal,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import BudgetForm from '@/components/budgets/BudgetForm.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

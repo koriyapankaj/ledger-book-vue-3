@@ -57,7 +57,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Loader2 } from '@lucide/vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';

@@ -130,7 +130,7 @@ import {
   Plus,
   Tags,
   Users
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

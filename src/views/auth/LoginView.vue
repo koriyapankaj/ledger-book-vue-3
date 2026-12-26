@@ -74,7 +74,7 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { AlertCircle, Loader2 } from 'lucide-vue-next';
+import { AlertCircle, Loader2 } from '@lucide/vue';
 import { Form } from 'vee-validate';
 import * as yup from 'yup';
 import GuestLayout from '@/layouts/GuestLayout.vue';

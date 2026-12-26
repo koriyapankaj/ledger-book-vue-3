@@ -164,7 +164,7 @@
 
 <script setup lang="ts">
 import { watch, ref } from 'vue';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2 } from '@lucide/vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/yup';
 import * as yup from 'yup';

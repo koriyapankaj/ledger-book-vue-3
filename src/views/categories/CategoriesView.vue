@@ -117,7 +117,7 @@ import {
   TrendingDown,
   X,
   Loader2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import CategoryForm from '@/components/categories/CategoryForm.vue';
 import CategoryCard from '@/components/categories/CategoryCard.vue';

@@ -327,7 +327,7 @@ import {
   Users,
   ListFilter,
   ChevronDown,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import TransactionForm from '@/components/transactions/TransactionForm.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

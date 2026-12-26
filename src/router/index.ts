@@ -71,17 +71,17 @@ const router = createRouter({
 });
 
 // Navigation guards
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore();
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const requiresGuest = to.matched.some((record) => record.meta.requiresGuest);
 
   if (requiresAuth && !authStore.isAuthenticated) {
-    next('/login');
-  } else if (requiresGuest && authStore.isAuthenticated) {
-    next('/dashboard');
-  } else {
-    next();
+    return '/login';
+  }
+
+  if (requiresGuest && authStore.isAuthenticated) {
+    return '/dashboard';
   }
 });
 

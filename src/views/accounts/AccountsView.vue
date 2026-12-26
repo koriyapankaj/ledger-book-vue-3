@@ -252,7 +252,7 @@ import {
   Smartphone,
   Building2,
   HandCoins,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import AccountForm from '@/components/accounts/AccountForm.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

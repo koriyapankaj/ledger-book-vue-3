@@ -274,7 +274,7 @@ import {
   FileText,
   ArrowDownCircle,
   ArrowUpCircle,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import ContactForm from '@/components/contacts/ContactForm.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { Wallet, Sun, Moon } from 'lucide-vue-next';
+import { Wallet, Sun, Moon } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { useThemeStore } from '@/stores/theme';
 
