@@ -255,6 +255,7 @@
                   <p class="text-xs text-muted-foreground">
                     {{ formatDate(transaction.transaction_date) }}
                   </p>
+                  <Badge v-if="transaction.bill" variant="secondary" class="mt-1">Monthly Bill</Badge>
                 </div>
               </div>
 
@@ -303,6 +304,19 @@
         </CardContent>
       </Card>
     </div>
+
+    <!-- The days that a bill payment settled -->
+    <Dialog :open="!!viewedPayment" @update:open="(open) => !open && (viewedPayment = null)">
+      <DialogContent class="max-h-[90vh] max-w-[95vw] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ viewedPayment?.bill?.name }}</DialogTitle>
+          <DialogDescription v-if="viewedPayment">
+            Paid on {{ formatDate(viewedPayment.transaction_date) }} from {{ viewedPayment.account.name }}
+          </DialogDescription>
+        </DialogHeader>
+        <BillBreakup v-if="viewedPayment" :transaction="viewedPayment" />
+      </DialogContent>
+    </Dialog>
   </AuthLayout>
 </template>
 <script setup lang="ts">
@@ -329,6 +343,7 @@ import {
   ChevronDown,
 } from '@lucide/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import BillBreakup from '@/components/bills/BillBreakup.vue';
 import TransactionForm from '@/components/transactions/TransactionForm.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -380,6 +395,7 @@ const meta = ref<any>(null);
 const loading = ref(false);
 const isDialogOpen = ref(false);
 const editingTransaction = ref<Transaction | null>(null);
+const viewedPayment = ref<Transaction | null>(null);
 const newTransactionPrefill = ref<{
   type?: Transaction['type'];
   amount?: number;
@@ -676,7 +692,9 @@ const handleSubmit = async (formData: any) => {
 };
 
 const viewTransaction = (transaction: Transaction) => {
-  // You can implement a detail view here
+  if (transaction.bill) {
+    viewedPayment.value = transaction;
+  }
 };
 
 const editTransaction = (transaction: Transaction) => {
@@ -686,7 +704,10 @@ const editTransaction = (transaction: Transaction) => {
 };
 
 const deleteTransaction = async (transaction: Transaction) => {
-  if (!confirm(`Are you sure you want to delete this transaction?`)) {
+  const question = transaction.bill
+    ? `Delete this payment? The days it paid will be due again in ${transaction.bill.name}.`
+    : `Are you sure you want to delete this transaction?`;
+  if (!confirm(question)) {
     return;
   }
 

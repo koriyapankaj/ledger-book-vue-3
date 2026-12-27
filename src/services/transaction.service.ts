@@ -1,4 +1,5 @@
 import { api } from './api';
+import type { BillEntry } from './bill.service';
 
 export interface Transaction {
   id: number;
@@ -25,6 +26,13 @@ export interface Transaction {
   description?: string;
   reference_number?: string;
   metadata?: any;
+  /** Only on the payment of a monthly bill. The days come with getById. */
+  bill?: {
+    id: number;
+    name: string;
+    unit: string;
+    entries?: BillEntry[];
+  };
   created_at: string;
   updated_at: string;
 }

@@ -56,6 +56,23 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/monthly-bills',
+      meta: { requiresAuth: true },
+      // Nested, so that the menu item stays marked on both pages.
+      children: [
+        {
+          path: '',
+          name: 'MonthlyBills',
+          component: () => import('@/views/bills/BillsView.vue'),
+        },
+        {
+          path: ':id(\\d+)',
+          name: 'MonthlyBill',
+          component: () => import('@/views/bills/BillDetailView.vue'),
+        },
+      ],
+    },
+    {
       path: '/categories',
       name: 'Categories',
       component: () => import('@/views/categories/CategoriesView.vue'),

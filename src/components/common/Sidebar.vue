@@ -60,6 +60,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Target,
+  ReceiptText,
 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -73,6 +74,7 @@ const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Accounts', path: '/accounts', icon: Wallet },
   { name: 'Transactions', path: '/transactions', icon: ArrowLeftRight },
+  { name: 'Monthly Bills', path: '/monthly-bills', icon: ReceiptText },
   { name: 'Categories', path: '/categories', icon: Tags },
   { name: 'Contacts', path: '/contacts', icon: Users },
   { name: 'Budgets', path: '/budgets', icon: Target },

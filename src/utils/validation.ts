@@ -75,6 +75,23 @@ export function numeric(fieldName: string, min?: number, max?: number) {
 }
 
 /**
+ * A number above zero with a limited number of decimals. An empty field counts as missing.
+ */
+export function positiveNumber(fieldName: string, decimals: number) {
+  return yup
+    .number()
+    .transform((value, original) => (String(original ?? '').trim() === '' ? undefined : value))
+    .typeError(`${fieldName} must be a number`)
+    .required(`${fieldName} is required`)
+    .moreThan(0, `${fieldName} must be greater than 0`)
+    .test(
+      'decimals',
+      `${fieldName} can have at most ${decimals} decimals`,
+      (value) => value === undefined || Number(value.toFixed(decimals)) === value
+    );
+}
+
+/**
  * Create date validation
  */
 export function dateValidation(fieldName: string, minDate?: Date, maxDate?: Date) {

@@ -4,7 +4,7 @@
     <div class="space-y-2">
       <FormField name="type" v-slot="{ field, errorMessage }">
         <Label for="type" :class="{ 'text-destructive': errorMessage }">Transaction Type *</Label>
-        <Select :model-value="field.value" @update:model-value="field.onChange">
+        <Select :model-value="field.value" :disabled="!!transaction?.bill" @update:model-value="field.onChange">
           <SelectTrigger :class="{ 'border-destructive': errorMessage }">
             <SelectValue placeholder="Select transaction type" />
           </SelectTrigger>
@@ -68,8 +68,12 @@
           <div class="relative">
             <span class="absolute left-3 top-2.5 text-muted-foreground">₹</span>
             <Input id="amount" v-bind="field" type="number" step="0.01" min="0.01" class="pl-8"
-              placeholder="0.00" :class="{ 'border-destructive': errorMessage || hasInsufficientBalance }" />
+              placeholder="0.00" :disabled="!!transaction?.bill"
+              :class="{ 'border-destructive': errorMessage || hasInsufficientBalance }" />
           </div>
+          <p v-if="transaction?.bill" class="text-xs text-muted-foreground">
+            This pays {{ transaction.bill.name }}. To change the amount, delete this payment, correct the days and settle again.
+          </p>
           <p v-if="hasInsufficientBalance" class="text-xs text-destructive">
             Insufficient balance. Available: ₹{{ formatNumber(selectedAccountBalance) }}
           </p>
